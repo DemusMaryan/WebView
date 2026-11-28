@@ -51,13 +51,12 @@ def retire(info,namespace,process,status='failed',message='Container stopped'):
     try:
         write_nginx(exclude=('compute-3',))
     except Exception as error:
-        # A broken proxy/TLS configuration must not strand an owned namespace.
         event('nginx_remove_failed',error=type(error).__name__+': '+str(error))
     runtime.stop(info,namespace,process)
     from .frame_work import cleanup_decoded_frames
     with Session.begin() as s:
         for job in s.scalars(select(Job).where(Job.server_id=='compute-3',Job.status=='running')):
-            cleanup_decoded_frames(DATA/'jobs'/str(job.id))  # Namespace verified empty above.
+            cleanup_decoded_frames(DATA/'jobs'/str(job.id))
             job.status=job.stage='cancelled' if status=='stopped' else 'failed'
             job.error=message; job.finished_at=job.updated_at=now()
         row=s.get(ComputeServer,'compute-3',with_for_update=True)

@@ -13,8 +13,6 @@ find_package(Threads REQUIRED)
 
 add_executable(mono_export mono_export.cc)
 target_compile_features(mono_export PRIVATE cxx_std_17)
-# The pinned core exposes Eigen types and is built with -march=native. Match
-# its Eigen alignment/struct ABI; default SSE alignment is incompatible here.
 target_compile_options(mono_export PRIVATE -march=native)
 set_target_properties(mono_export PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(mono_export SYSTEM PRIVATE

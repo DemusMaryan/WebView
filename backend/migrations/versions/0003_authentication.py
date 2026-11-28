@@ -20,7 +20,6 @@ def upgrade():
     op.create_index("ix_auth_sessions_expires_at", "auth_sessions", ["expires_at"])
     op.create_foreign_key("fk_jobs_owner", "jobs", "users", ["owner_id"], ["id"])
     op.create_index("ix_jobs_owner_created_id", "jobs", ["owner_id", "created_at", "id"])
-    # No UPDATE of jobs: all legacy ownership stays unchanged.
 
 
 def downgrade():

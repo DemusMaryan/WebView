@@ -13,7 +13,6 @@ MAX_ACTIVE = 3
 def reserve_next(session_factory=Session):
     reservation = decision = None
     with session_factory.begin() as session:
-        # Shared by all dispatchers; no network inside the reservation transaction.
         session.execute(text("SELECT pg_advisory_xact_lock(7132103)"))
         job = session.scalar(select(Job).where(Job.status == "queued", Job.cancel_requested.is_(False))
                              .order_by(Job.created_at, Job.id).with_for_update().limit(1))
@@ -36,12 +35,11 @@ def reserve_next(session_factory=Session):
             job.status = job.stage = 'dispatching'
             job.server_id, job.dispatch_token, job.updated_at = selected, uuid4(), at
             session.get(ComputeServer, selected).last_assigned_at = at
-            session.flush()  # Existing unique index also covers dispatching.
+            session.flush()
             reservation = {'job_id': str(job.id), 'server_id': selected, 'dispatch_token': str(job.dispatch_token)}
         decision = {'event': 'scheduler_decision', 'at': at.isoformat(), 'job_id': str(job.id),
             'server_id': selected, 'reason': reason, 'candidates': candidates,
             'unresolved_reservations': unresolved, 'maximum_active': MAX_ACTIVE}
-    # Only committed decisions; no tokens or credentials are logged.
     print(json.dumps(decision, separators=(',', ':')), flush=True)
     return reservation
 

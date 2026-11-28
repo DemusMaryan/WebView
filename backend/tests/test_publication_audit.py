@@ -16,6 +16,5 @@ class PublicationAuditTests(unittest.TestCase):
         self.assertIsNone(re.search(audit.CERTIFICATE_PAYLOAD,b"rule=rb'-----BEGIN CERTIFICATE-----'"))
 
     def test_multiline_base64_payload_is_detected(self):
-        # Runtime-generated scanner fixture, not a real certificate or key.
         payload=b'-----BEGIN CERTIFICATE-----'+b'\r\n'+base64.b64encode(bytes(range(128)))+b'\r\n-----END CERTIFICATE-----'
         self.assertIsNotNone(re.search(audit.CERTIFICATE_PAYLOAD,payload))

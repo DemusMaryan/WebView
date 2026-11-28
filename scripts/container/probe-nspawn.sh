@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Capability probe only: no jobs, CV, credentials or system configuration changes.
 set -euo pipefail
 test "$(id -u)" = 0 || { echo 'Run this capability probe as WSL root.' >&2; exit 1; }
 ROOT="${MTW_CONTAINER_ROOT:-/home/demus/.local/share/monotrajectoryweb/containers}"

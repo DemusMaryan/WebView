@@ -35,7 +35,7 @@ def prepare():
     ensure_space()
     for port in (8180, 8181, 8200, 8444):
         with socket.socket() as probe:
-            probe.bind(("127.0.0.1", port))  # Fail without touching any existing listener.
+            probe.bind(("127.0.0.1", port))
     suffix = uuid4().hex
     root = DATA / "reports" / ("auth-browser-" + suffix)
     root.mkdir(mode=0o700)
@@ -182,7 +182,7 @@ def cleanup(root):
     with engine.begin() as c:
         c.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
     engine.dispose()
-    shutil.rmtree(root)  # Only this validated native test environment.
+    shutil.rmtree(root)
     print(json.dumps({"fixture_removed": True, "schema_removed": schema, "workers_started": 0}))
 
 

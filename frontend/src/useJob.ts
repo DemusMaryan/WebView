@@ -31,7 +31,6 @@ export function useJob(id: string | null, interval: number, retry: number, onFin
         if (disposed || current !== generation || controller.signal.aborted) {
           if (imageUrl) URL.revokeObjectURL(imageUrl); return;
         }
-        // A decoded image and its snapshot enter React state together, never independently.
         setJob(status); setView({ snapshot, imageUrl, final }); imageUrl = null;
         if (terminal(status.status)) { finished = true; onFinish(); }
       } catch (failure) {
@@ -56,7 +55,6 @@ export function useJob(id: string | null, interval: number, retry: number, onFin
   }, [id, interval, retry, onFinish]);
 
   useEffect(() => () => { if (view?.imageUrl) URL.revokeObjectURL(view.imageUrl); }, [view?.imageUrl]);
-  // Do not paint the previous job's frame/map during the render before effect cleanup.
   return { job: job?.id === id ? job : null, view: view?.snapshot.job_id === id ? view : null,
     error: error?.id === id ? error.message : '' };
 }

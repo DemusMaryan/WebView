@@ -16,6 +16,5 @@ if __name__=='__main__':
     assert control['base']=='https://127.0.0.1:8444'
     env=os.environ|{'MTW_CONFIG':str(root/'config.toml')}
     subprocess.run(['bash',str(REPO/'scripts/admin-role'),'--login','browser_a','--grant'],env=env,check=True)
-    # The disposable admin reads live project telemetry, never production sessions.
     (root/'monitoring').symlink_to(DATA/'monitoring',target_is_directory=True)
     print('Disposable admin role and read-only monitoring view configured; public roles unchanged')

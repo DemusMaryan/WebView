@@ -41,7 +41,7 @@ def validate_settings(settings):
 
 
 validate_settings(SETTINGS)
-hasher = PasswordHasher()  # argon2-cffi's Argon2id / RFC 9106 low-memory defaults.
+hasher = PasswordHasher()
 hash_slots = BoundedSemaphore(2)
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
 router = APIRouter(prefix="/api/auth")
@@ -52,7 +52,6 @@ def token_hash(token):
 
 
 def csrf_token(token):
-    # Domain-separated, one-way derivation: knowing CSRF cannot recover the cookie.
     return hashlib.sha256(b"csrf\0" + token.encode("ascii")).hexdigest()
 
 
@@ -164,7 +163,6 @@ def bootstrap(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
     current = request.state.auth
     if current:
-        # Upgrade an existing dev cookie to Secure without extending DB expiry.
         set_cookie(response, request.cookies[COOKIE], current["remaining_seconds"])
         return {"user": current["user"], "csrf_token": current["csrf_token"]}
     with Session.begin() as session:

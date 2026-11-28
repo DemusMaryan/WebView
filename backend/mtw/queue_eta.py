@@ -83,8 +83,6 @@ def estimate_queue(session, target, at=None):
     ready = [c for c in candidates if c['eligible']]
     if not ready or unresolved:
         return {"queue_position": position, "estimated_wait_seconds": None}
-    # Reservations occupy their assigned lane, even before a worker starts.
-    # An unavailable server's work must not consume a different ready lane.
     by_server = {j.server_id: j for j in active if j.server_id in SERVERS}
     slots = []
     for candidate in ready:
@@ -98,8 +96,6 @@ def estimate_queue(session, target, at=None):
         if predicted is not None and job.total_frames and job.stage == "processing":
             fraction = max(0, min(1, job.processed_frames / job.total_frames))
             remaining = max(remaining, predicted * (1 - fraction))
-        # Overdue jobs without usable progress (or failed termination) have no
-        # defensible completion estimate. Another known slot can still serve us.
         if remaining is None or remaining <= 0 or job.stage == "termination_failed":
             remaining = math.inf
         slots.append(remaining)

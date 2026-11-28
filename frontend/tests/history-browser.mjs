@@ -1,4 +1,3 @@
-// Read-only acceptance against existing local jobs; never starts computation.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -99,7 +98,6 @@ try {
   assert.ok(page.url().endsWith(`#jobs/${old.id}`));
   report.checks.old_result_and_preview_survive_reload = true;
   report.results.push({ job_id: old.id, frames: oldManifest.processed_frames, points: oldManifest.points_exported });
-  // Exercise reverse navigation too; keep the same old result open.
   await page.getByRole('button', { name: 'Наступна', exact: true }).click();
   await historyPage(2);
   await page.getByRole('button', { name: 'Попередня', exact: true }).click();

@@ -23,7 +23,7 @@ def checked_directory(directory):
 
 def retain_preview(directory, frame_id):
     if not enabled(directory):
-        return False  # Existing jobs and standalone CV runs keep their original layout.
+        return False
     directory = checked_directory(directory)
     if not isinstance(frame_id, int) or isinstance(frame_id, bool) or not 0 <= frame_id < LIMITS["frames"]:
         raise ValueError("Invalid preview frame_id")
@@ -41,8 +41,6 @@ def retain_preview(directory, frame_id):
         return True
     if not source.is_file() or source.resolve() != directory / "sequence/rgb" / source.name:
         raise ValueError("Published frame is missing or outside the job directory")
-    # Same native filesystem: atomic link of an already completely decoded PNG.
-    # Every frame exposed by latest.json remains valid for a slow/in-flight reader.
     os.link(source, destination, follow_symlinks=False)
     return True
 
@@ -63,14 +61,12 @@ def cleanup_decoded_frames(directory, worker_pid=None):
         if frames.is_symlink() or frames.resolve() != directory / "sequence/rgb":
             raise ValueError("Work frame directory escapes the job directory")
         files = list(frames.iterdir())
-        # Validate the entire set before deleting anything, including interrupted PNG writes.
         for path in files:
             if (path.is_symlink() or not path.is_file() or path.suffix != ".png"
                     or not path.stem.isdigit() or path.name != f"{int(path.stem):06d}.png"
                     or not 0 <= int(path.stem) < LIMITS["frames"]):
                 raise ValueError("Unexpected work file; refusing cleanup")
     removed_bytes = sum(path.stat().st_size for path in files)
-    # Linked preview blocks remain allocated: do not count those as reclaimed space.
     reclaimable_blocks = sum(path.stat().st_blocks * 512 for path in files if path.stat().st_nlink == 1)
     for path in files:
         path.unlink()

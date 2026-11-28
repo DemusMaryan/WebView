@@ -48,13 +48,11 @@ def empty_snapshot():
 
 
 def write_calibration(calibration: Calibration, path, fps):
-    # OpenCV imread(COLOR) supplies BGR. Camera intrinsics are always explicit.
     values = calibration.model_dump()
     text = '%YAML:1.0\nFile.version: "1.0"\nCamera.type: "PinHole"\n'
     for key in ("fx", "fy", "cx", "cy", "k1", "k2", "p1", "p2", "k3", "width", "height"):
         prefix = "Camera" if key in ("width", "height") else "Camera1"
         text += f"{prefix}.{key}: {values[key]}\n"
-    # Upstream Settings requires an integer here; actual input timing is in rgb.txt.
     text += f"Camera.fps: {max(1, round(fps))}\nCamera.RGB: 0\n"
     text += """ORBextractor.nFeatures: 1000
 ORBextractor.scaleFactor: 1.2

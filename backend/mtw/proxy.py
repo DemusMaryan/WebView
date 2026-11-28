@@ -49,7 +49,7 @@ class TrustedTLSProxy:
             try:
                 trusted = secrets.compare_digest(forwarded.encode(), proxy_key().encode())
             except (OSError, RuntimeError):
-                trusted = False  # Fail closed if the local credential cannot be read.
+                trusted = False
             if trusted:
                 scope = scope | {"scheme": "https"}
         await self.app(scope, receive, send)

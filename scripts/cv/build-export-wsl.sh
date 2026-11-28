@@ -8,8 +8,6 @@ for library in "$ORB_ROOT/lib/libORB_SLAM3.so" "$ORB_ROOT/Thirdparty/DBoW2/lib/l
     [[ -f "$library" ]] || { echo "Prepared baseline dependency is missing: $library" >&2; exit 1; }
 done
 apply_cv_patch "$REPO_ROOT/patches/orbslam3-snapshot.patch"
-# Only the patched core and thin driver need an incremental rebuild. Dependencies
-# retain their existing sources, configuration and binaries.
 cmake --build "$CV_ROOT/build/orbslam3" --target ORB_SLAM3 --parallel "$CV_JOBS"
 cmake -S "$REPO_ROOT/native/cv" -B "$CV_ROOT/build/exporter" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DORB_ROOT="$ORB_ROOT" -DCMAKE_PREFIX_PATH="$CV_ROOT/prefix"

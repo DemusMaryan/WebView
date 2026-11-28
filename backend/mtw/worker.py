@@ -120,7 +120,6 @@ def run(video, params, output, job_id, server_id):
                                                 "elapsed_seconds": time.monotonic() - started})
                     last_publish = time.monotonic()
                 if not alive:
-                    # The previous loop read before poll; drain bytes written just before exit.
                     snapshot_path = native / "snapshots.jsonl"
                     if snapshot_path.exists() and tail.offset < snapshot_path.stat().st_size:
                         continue

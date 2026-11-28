@@ -46,7 +46,7 @@ def owned(name):
     if current is None:
         return None
     if current["start_ticks"] != record["start_ticks"]:
-        return None  # A stale record must never signal an unrelated reused PID.
+        return None
     if record["marker"] not in current["argv"]:
         raise RuntimeError(f"PID ownership mismatch for {name}; refusing to manage it")
     return current
@@ -99,7 +99,6 @@ def setup():
         password = secrets.token_hex(24)
         with psycopg.connect(host="127.0.0.1", port=PORTS["postgres"], dbname="postgres", user="mtw_admin",
                 password=(DATA / "admin-password").read_text(), autocommit=True) as connection:
-            # This isolated cluster has a separate application role and database.
             connection.execute(sql.SQL("CREATE ROLE mtw LOGIN PASSWORD {}").format(sql.Literal(password)))
             connection.execute("CREATE DATABASE mtw OWNER mtw")
         url = URL.create("postgresql+psycopg", username="mtw", password=password,
@@ -114,8 +113,6 @@ def setup():
 def write_nginx(add_server=None, exclude=()):
     owner=DATA.stat()
     if os.getuid()==0 and owner.st_uid!=0:
-        # TLS/proxy credentials remain owned by the application user. Keep their
-        # ownership validation intact instead of making root an accepted owner.
         env=os.environ.copy()
         env.update(PYTHONPATH=str(REPO/'backend'),MTW_CONFIG=str(CONFIG_PATH))
         command([sys.executable,'-c',
@@ -133,7 +130,7 @@ def write_nginx(add_server=None, exclude=()):
 
 
 def _write_nginx(add_server,exclude):
-    tls.validate()  # Never render or reload an HTTP fallback for missing/invalid TLS.
+    tls.validate()
     origin = tls.canonical_origin()
     authority = origin.removeprefix("https://")
     certificates = tls.paths()
@@ -145,7 +142,6 @@ def _write_nginx(add_server,exclude):
         include_extra=extra is not None and 'compute-3' in ready_servers(session)
     include_extra=(include_extra or add_server=='compute-3') and 'compute-3' not in exclude
     extra_upstream=f"        server 127.0.0.1:{PORTS['compute_3']};\n" if include_extra else ''
-    # Execution routing is deterministic; only health retains an aggregate upstream.
     routes = ''
     for name in (*BASE, *(('compute-3',) if include_extra else ())):
         for action in ('execute', 'health'):
@@ -160,7 +156,6 @@ def _write_nginx(add_server,exclude):
     prefix.chmod(0o700)
     for name in ("client_temp", "proxy_temp"):
         (prefix / name).mkdir(exist_ok=True)
-    # Config is private to the project; no /etc/nginx or system service changes.
     config = f'''worker_processes 1;
 pid "{prefix}/nginx.pid";
 error_log "{DATA}/logs/nginx-error.log";
@@ -235,7 +230,7 @@ http {{
     candidate = prefix / "nginx.conf.candidate"
     with open(candidate, "w", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as target:
         target.write(config)
-    candidate.chmod(0o600)  # Contains only the private forwarding key, never logged.
+    candidate.chmod(0o600)
     if os.getuid()==0: os.chown(candidate,DATA.stat().st_uid,DATA.stat().st_gid)
     command([NGINX, "-t", "-p", str(prefix) + "/", "-c", candidate.name], stdout=subprocess.DEVNULL)
     os.replace(candidate, prefix / "nginx.conf")
@@ -251,9 +246,7 @@ def launch(name):
         root_action('start',name)
         return
     if name == "nginx" and (DATA / "nginx/nginx.pid").exists():
-        # Recover a master started just before an interrupted controller wrote its PID record.
         raw_pid = (DATA / "nginx/nginx.pid").read_text().strip()
-        # nginx -t can leave an empty private pidfile when no master is running.
         item = identity(int(raw_pid)) if raw_pid else None
         marker = str(DATA / "nginx")
         if item:
@@ -335,7 +328,6 @@ def stop(names):
         stop_one("dispatcher")
     if 'autoscaler' in names:
         stop_one('autoscaler')
-    # Request cancellation before stopping computes; their normal manager reaps the group.
     if any(name.startswith("compute-") for name in names):
         from .db import Job, Session
         from sqlalchemy import select

@@ -40,8 +40,6 @@ def utc():
 def summarize_overlap(overlap):
     assert len(overlap) >= 2, "No measured overlap of two native tracking processes"
     first, last = overlap[0], overlap[-1]
-    # First sample's PID reads completed before the next sample began. Using
-    # that next start and the last start excludes HTTP/PID-read uncertainty.
     start_bound = overlap[1]
     return {"first": first, "last": last, "samples": len(overlap),
         "window_start_upper_bound": start_bound["at"], "window_end_lower_bound": last["at"],
@@ -138,10 +136,9 @@ def run(context_path, output):
         start = time.monotonic()
         while True:
             record = resources() | {"phase": "pair", "jobs": {}}
-            # Persist the resource sample even if the guard stops this iteration.
             series.write(json.dumps(record | {"phase": "resources"}) + "\n")
             check_windows_thresholds(record["windows"], EMERGENCY_MINIMUM_BYTES, "Emergency")
-            ensure_space()  # Existing immutable 5-GiB backing reserve.
+            ensure_space()
             with Session() as session:
                 active = session.query(Job).filter(Job.status.in_(["running", "dispatching"])).all()
                 servers = [j.server_id for j in active if j.status == "running"]
@@ -216,7 +213,6 @@ def run(context_path, output):
     except BaseException as error:
         evidence["passed"] = False
         evidence["error"] = f"{type(error).__name__}: {error}"
-        # Stop only jobs belonging to this invocation. No automatic next pair.
         for job_id in ids.values():
             try:
                 client.post(f"/api/jobs/{job_id}/cancel")
@@ -229,7 +225,6 @@ def run(context_path, output):
                     break
             time.sleep(.1)
     finally:
-        # Real post-event samples, no artificial delay inside the computation.
         for _ in range(10):
             try:
                 after = resources() | {"phase": "after", "jobs": {}}

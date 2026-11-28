@@ -9,7 +9,6 @@ from .servers import compute_route
 
 
 async def deliver(client, reservation, stop):
-    # Retry the SAME token after an ambiguous HTTP reply. Compute accepts once.
     while not stop.is_set() and still_reserved(reservation):
         try:
             route = compute_route(reservation['server_id'])
@@ -43,8 +42,6 @@ async def main():
                         del deliveries[job_id]
                 while reserve_next() is not None:
                     pass
-                # Recover committed reservations interrupted before/during POST.
-                # Running jobs are never replayed on dispatcher restart.
                 for reservation in outstanding():
                     job_id = reservation["job_id"]
                     if job_id not in deliveries:
@@ -54,7 +51,6 @@ async def main():
                 except TimeoutError:
                     pass
         finally:
-            # These tasks own only HTTP handoff, never a worker process group.
             for task in deliveries.values():
                 task.cancel()
             await asyncio.gather(*deliveries.values(), return_exceptions=True)

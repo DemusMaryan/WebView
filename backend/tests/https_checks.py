@@ -38,7 +38,6 @@ def run(fixture=None):
             config.extend("header = " + json.dumps(f"{k}: {v}") for k, v in (headers or {}).items())
             if data is not None:
                 config += ['header = "Content-Type: application/json"', "data = " + json.dumps(json.dumps(data))]
-            # Credentials/CSRF only enter curl via stdin, never argv/logs.
             argv = ["curl", "--config", "-", "--silent", "--show-error", "--noproxy", "*", "--max-time", "10",
                     "--output", str(body), "--dump-header", str(response_headers), "--write-out", "%{http_code} %{ssl_verify_result}"]
             if trust:

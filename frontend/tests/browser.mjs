@@ -1,4 +1,3 @@
-// Explicit opt-in real Chrome checks. No mocked API responses or synthetic SLAM data.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -66,7 +65,7 @@ page.on('response', async response => {
     const snapshot = await response.json();
     if (!snapshots.has(match[1])) snapshots.set(match[1], new Map());
     snapshots.get(match[1]).set(snapshot.frame_id, snapshot);
-  } catch { /* A page exit is allowed to abort an in-flight response. */ }
+  } catch {}
 });
 const count = id => (requests.get(`/api/jobs/${id}`) ?? 0) + (requests.get(`/api/jobs/${id}/snapshot`) ?? 0);
 const api = async (endpoint, options) => {

@@ -89,7 +89,6 @@ def execute(root):
         client.headers.update({'Origin':base,'X-CSRF-Token':bootstrap['csrf_token']})
         credentials=read_json(DATA/'reports/queue-356124ce0fb14080873fd255b3fbec2f/credentials.json')
         auth=request('POST','/api/auth/login',json=credentials).json();client.headers['X-CSRF-Token']=auth['csrf_token']
-        # No demand yet: exactly the two baseline ready servers, no nspawn launch.
         with engine.connect() as c:
             ready=list(c.execute(text("SELECT server_id FROM compute_servers WHERE state='ready' ORDER BY server_id")).scalars())
         assert ready==['compute-1','compute-2'],ready
@@ -164,7 +163,6 @@ def execute(root):
         report.update(passed=True,checks=checks,job_count=len(after),results={k:v['result'] for k,v in validations.items()})
     except BaseException as error:
         report['error']=type(error).__name__+': '+str(error)
-        # Only this attempt's jobs, never previous user work; no automatic retry.
         for job in report['jobs'].values():
             try:
                 if request('GET',f"/api/jobs/{job['id']}").json()['status'] not in TERMINAL:request('POST',f"/api/jobs/{job['id']}/cancel")

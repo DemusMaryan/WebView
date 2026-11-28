@@ -1,4 +1,3 @@
-# Native WSL only. User traffic is HTTPS; HTTP only redirects GET/HEAD.
 [paths]
 cv_root = "~/.local/share/monotrajectoryweb"
 data_root = "~/.local/share/monotrajectoryweb/web"
@@ -19,7 +18,7 @@ duration_seconds = 40.0
 frames = 1200
 width = 1280
 height = 720
-execution_seconds = 180.0
+execution_seconds = 200.0
 stored_jobs = 100
 queued_jobs = 10
 snapshot_points = 256
@@ -27,10 +26,9 @@ snapshot_trajectory = 240
 snapshot_interval_seconds = 0.5
 
 [storage]
-# The current Ubuntu VHDX is backed by C:. Change this if the distro is moved.
 backing_mount = "/mnt/c"
 native_reserve_bytes = 2147483648
-backing_reserve_bytes = 5368709120
+backing_reserve_bytes = 500000000
 
 [auth]
 cookie_mode = "https"
@@ -43,7 +41,6 @@ canonical_origin = "https://127.0.0.1:8443"
 trusted_proxy_addresses = ["127.0.0.1"]
 
 [queue]
-# Estimated worker wall time (decode + native + export/cleanup), never queue time.
 initial_seconds = 45.0
 reference_frames = 360
 reference_width = 640

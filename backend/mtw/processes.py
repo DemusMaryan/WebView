@@ -13,7 +13,6 @@ def identity(pid):
         if stat[0] == "Z":
             return None
         argv = (path / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
-        # cmdline becomes empty during exit, sometimes after the first stat read.
         if not argv:
             return None
         return {"pid": int(pid), "start_ticks": stat[19], "argv": argv}
@@ -22,7 +21,6 @@ def identity(pid):
 
 
 def subreaper():
-    # Reap grandchildren if cancellation kills the Python worker first.
     if ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), "PR_SET_CHILD_SUBREAPER")
 
@@ -47,7 +45,6 @@ async def terminate_group(pid, start_ticks, job_id, output):
         if owned["start_ticks"] != start_ticks or "mtw.worker" not in owned["argv"] or str(job_id) not in owned["argv"]:
             raise RuntimeError("Worker PID ownership mismatch; refusing to signal")
     else:
-        # A worker may already have exited; validate each remaining group member.
         for item in members(pid):
             if str(output) not in item["argv"] or "mono_export" not in item["argv"]:
                 raise RuntimeError("Orphan process group ownership mismatch")
@@ -84,9 +81,6 @@ def group_processes(pgid):
 
 
 async def reap_group(pid, timeout=3):
-    # Call after await child.wait(): asyncio owns the direct worker's wait status.
-    # A grandchild can still be exiting after that wait. One WNOHANG pass is
-    # insufficient; wait for this specific group, not unrelated children.
     deadline = asyncio.get_running_loop().time() + timeout
     while True:
         while True:

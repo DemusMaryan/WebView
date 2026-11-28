@@ -1,4 +1,3 @@
-// Isolated users/HTTPS; reads real project telemetry. No role changes in public.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';

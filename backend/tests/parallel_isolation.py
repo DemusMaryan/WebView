@@ -141,7 +141,7 @@ def run(scenario, context_path, output, timeout_seconds=22):
             video = CV_ROOT/f"datasets/freiburg1_xyz-rgb-30fps-short-{seconds}s.mp4"
             params = read_json(video.with_suffix(".parameters.json"))
             if scenario == "timeout" and label == "target":
-                params["execution_seconds"] = timeout_seconds  # Existing per-job parameter only.
+                params["execution_seconds"] = timeout_seconds
             with video.open("rb") as data:
                 created = request("POST", "/api/jobs", 202, files={"video":(video.name, data, "video/mp4")},
                     data={"parameters":json.dumps(params)}).json()

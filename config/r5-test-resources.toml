@@ -1,5 +1,3 @@
-# Disk-only limits for this R5 test; RAM and commit are informational telemetry.
-# Product guards, OS memory management and job time budgets are unchanged.
 [initial_thresholds_bytes]
 C_free = 10737418240
 

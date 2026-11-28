@@ -4,7 +4,6 @@ export const MAX_POINTS = 5000;
 export const MAX_POSES = 1200;
 export type XYZ = [number, number, number];
 
-// Proper rotation, determinant +1: OpenCV x/right,y/down,z/forward -> Three x/right,y/up,z/back.
 export function scenePosition(matrix: Matrix): XYZ {
   return [matrix[0][3], -matrix[1][3], -matrix[2][3]];
 }
@@ -15,7 +14,7 @@ export function scenePoint(xyz: XYZ): XYZ {
 
 export function scenePose(matrix: Matrix): Matrix {
   const signs = [1, -1, -1, 1];
-  return matrix.map((row, r) => row.map((value, c) => signs[r] * value * signs[c])); // C Twc C^-1
+  return matrix.map((row, r) => row.map((value, c) => signs[r] * value * signs[c]));
 }
 
 export function boundedPoints(points: Point[], limit = MAX_POINTS): Point[] {

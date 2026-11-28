@@ -1,4 +1,3 @@
-// Two isolated contexts against the disposable localhost API. No SLAM/dispatcher.
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';

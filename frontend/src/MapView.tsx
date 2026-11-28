@@ -94,7 +94,6 @@ export function MapView({ model }: { model: MapModel }) {
         axes.scale.setScalar(radius * .4);
         glyph.visible = value.camera !== null;
         if (value.camera) {
-          // JSON is row-major; Three stores columns. The glyph's local forward axis is -Z.
           glyph.matrix.fromArray(scenePose(value.camera).flat()).transpose()
             .multiply(new THREE.Matrix4().makeScale(radius * .045, radius * .045, radius * .045));
           glyph.matrixWorldNeedsUpdate = true;

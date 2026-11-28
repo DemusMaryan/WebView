@@ -11,7 +11,6 @@ results = []
 with tempfile.TemporaryDirectory(prefix="upload-check-", dir=DATA) as name:
     directory = Path(name)
     video = directory / "oversized.video"
-    # Sparse local fixture; no real video is needed to test HTTP byte limits.
     with video.open("wb") as output:
         output.truncate(LIMITS["file_bytes"] + 65537)
     parameters = CV_ROOT / "datasets/freiburg1_xyz-rgb-30fps.parameters.json"

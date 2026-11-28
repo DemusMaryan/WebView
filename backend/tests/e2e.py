@@ -141,7 +141,6 @@ try:
     assert result["scale"] == "relative" and result["coordinate_convention"] == "Twc"
     evidence["checks"]["success"] = {"job_id": success_id, "server_id": status["server_id"],
         "distinct_live_frame_ids": seen, "post_seconds": elapsed, "result": result}
-    # Download the complete artifacts once; snapshots never fetch or rescan them.
     _, trajectory, _ = request("GET", result["artifacts"]["trajectory.json"])
     _, points, _ = request("GET", result["artifacts"]["map_points.json"])
     for pose in trajectory["poses"]:
@@ -165,7 +164,6 @@ try:
             frames += 1
     assert frames == 798 and valid == result["valid_live_poses"] and nulls > 0
     evidence["checks"]["artifact_frames"] = {"records": frames, "valid_poses": valid, "null_poses": nulls, "tracking": tracking}
-    # A valid reservation token cannot replay a finished job, even on the other compute.
     from mtw.db import Job, Session
     with Session() as session:
         token = str(session.get(Job, success_id).dispatch_token)
@@ -173,7 +171,6 @@ try:
                           json={"job_id": success_id, "dispatch_token": token})
     assert duplicate.status_code == 409
     evidence["checks"]["duplicate_execution"] = {"status": duplicate.status_code, "body": duplicate.json()}
-    # Real malformed video and limits must fail in the actual decoder, before native SLAM.
     corrupt = DATA / "reports/corrupt.video"
     corrupt.write_bytes(b"not a video\x00\x01")
     _, bad, _ = submit(file=corrupt)
@@ -197,7 +194,6 @@ try:
     evidence["checks"]["calibration_mismatch"] = failed
     submit(parameters | {"file_bytes": 1024}, expected=413)
     request("POST", "/api/jobs", 422, files={"video": ("bad", b"data")}, data={"parameters": "{}"})
-    # Cancel while a real mono_export child is alive and tracking.
     _, cancel_job, _ = submit()
     cancel_id = cancel_job["id"]
     active, _ = wait(cancel_id, target=lambda s: s["processed_frames"] >= 10)
@@ -211,7 +207,6 @@ try:
     assert cancelled["status"] == "cancelled", cancelled
     evidence["checks"]["cancel"] = {"job_id": cancel_id, "server_id": cancelled["server_id"],
         "members_before": before, "cancel_seconds": time.monotonic()-started_cancel, **no_processes(cancel_id)}
-    # Timeout during native computation, budget starts on compute, not on admission.
     timeout_seconds = min(179, math.ceil(result["video"]["decode_seconds"] + 18))
     assert timeout_seconds < result["worker_wall_seconds"], (timeout_seconds, result["worker_wall_seconds"])
     _, timed, _ = submit(parameters | {"execution_seconds": timeout_seconds})
@@ -222,7 +217,6 @@ try:
     evidence["checks"]["timeout"] = {"job_id": timed_id, "server_id": timed_status["server_id"],
         "limit_seconds": timeout_seconds, "execution_seconds": timed_status["execution_seconds"],
         "live_frame_ids": timed_seen, **no_processes(timed_id)}
-    # Persist both a successful result and a queued job over all project process/DB restarts.
     control("stop", "dispatcher")
     _, queued, _ = submit(parameters | {"execution_seconds": 1})
     queued_id = queued["id"]
@@ -241,7 +235,6 @@ try:
     assert queue_seconds > 1 and expired["execution_seconds"] >= 1
     evidence["checks"]["restart_persistence"] = {"success_job_id": success_id, "queued_job_id": queued_id,
         "queue_seconds": queue_seconds, "execution_seconds": expired["execution_seconds"], **no_processes(queued_id)}
-    # Bounded admission under the persistent queue; cleanup by the actual cancel endpoint.
     control("stop", "dispatcher")
     pending = [submit(file=corrupt)[1]["id"] for _ in range(LIMITS["queued_jobs"])]
     submit(file=corrupt, expected=429)

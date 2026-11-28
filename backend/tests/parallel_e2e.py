@@ -287,7 +287,6 @@ def run(output, isolation_only=False):
         evidence["error"] = f"{type(error).__name__}: {error}"
         raise
     finally:
-        # Only jobs created by this invocation may be cancelled on test failure.
         if not evidence.get("passed"):
             for j in ids.values():
                 try:

@@ -18,7 +18,6 @@ calibration_source = orb / 'Examples/Monocular/TUM1.yaml'
 calibration = output / 'TUM1-bgr.yaml'
 source_text = calibration_source.read_text()
 assert 'Camera.RGB: 1' in source_text
-# cv::imread decodes color PNGs as BGR. Geometry and distortion stay unchanged.
 calibration.write_text(source_text.replace('Camera.RGB: 1', 'Camera.RGB: 0'))
 command = [str(orb / 'Examples/Monocular/mono_tum'), str(orb / 'Vocabulary/ORBvoc.txt'),
            str(calibration), str(sequence)]

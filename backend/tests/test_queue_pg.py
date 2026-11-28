@@ -90,7 +90,7 @@ class QueuePostgresTests(unittest.TestCase):
                     self.assertFalse(future.done(), "FIFO head was skipped while locked")
                 self.assertTrue(waiting)
             self.assertEqual(future.result(timeout=5)["job_id"],str(UUID(int=1)))
-        self.engine.dispose()  # New pool/connections see the committed queue after restart.
+        self.engine.dispose()
         self.assertEqual(reserve_next(self.sessions)["job_id"],str(UUID(int=2)))
 
     def test_two_lanes_active_remaining_and_work_ahead(self):

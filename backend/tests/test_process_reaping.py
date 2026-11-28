@@ -30,7 +30,7 @@ os._exit(0)
             orphan = int(await helper.stdout.readline())
             await helper.wait()
             task = asyncio.create_task(reap_group(helper.pid))
-            await asyncio.sleep(0)  # Let the first nonblocking wait run; orphan is held by a pipe.
+            await asyncio.sleep(0)
             self.assertFalse(task.done(), "Reaper returned before the orphan exited")
             os.write(write_fd, b"x")
             await task

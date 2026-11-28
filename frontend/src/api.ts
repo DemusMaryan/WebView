@@ -30,7 +30,7 @@ export async function json<T>(url: string, options: RequestInit = {}): Promise<T
       } else if (code === 'pending_job_limit_reached') {
         message = `Досягнуто ліміт незавершених задач: ${detail.count} із ${detail.limit}. Дочекайтеся завершення або скасуйте поточну задачу.`;
       }
-    } catch { /* Nginx may return a short HTML body, e.g. HTTP 413. */ }
+    } catch {}
     if (response.status === 413) message = 'Файл або тіло запиту перевищує дозволений розмір.';
     if (response.status === 401 && !url.startsWith('/api/auth/') && typeof window !== 'undefined') window.dispatchEvent(new Event('mtw-auth-expired'));
     throw new ApiError(response.status, code, `HTTP ${response.status}: ${message.slice(0, 1600)}`);

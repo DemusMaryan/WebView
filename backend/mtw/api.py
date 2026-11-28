@@ -30,7 +30,6 @@ app.include_router(admin_router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exception):
-    # Pydantic's default error includes input, which can contain a password.
     return JSONResponse({"detail": [{k: row[k] for k in ("loc", "msg", "type")}
                                      for row in exception.errors()]}, status_code=422)
 
@@ -122,8 +121,6 @@ async def create_job(request: Request, video: Annotated[UploadFile, File()], par
         video_info = await run_in_threadpool(probe_video, path)
         def persist():
             with Session.begin() as session:
-                # The count and insert share this transaction/lock, including
-                # completed jobs. Uploads that lose admission are removed below.
                 session.execute(text("SELECT pg_advisory_xact_lock(7132101)"))
                 stored = session.scalar(select(func.count()).select_from(Job))
                 if stored >= LIMITS["stored_jobs"]:
@@ -141,7 +138,6 @@ async def create_job(request: Request, video: Annotated[UploadFile, File()], par
         result = await run_in_threadpool(persist)
         return result | {"status_url": f"/api/jobs/{job_id}"}
     except BaseException:
-        # Only this server-generated UUID directory can be removed.
         shutil.rmtree(directory)
         raise
     finally:
@@ -156,7 +152,6 @@ def list_jobs(request: Request, page: int = Query(1, ge=1, le=2147483647),
         raise HTTPException(422, {"code": "invalid_pagination_parameter",
                                  "message": "Use one page and page_size value; unknown parameters are not supported"})
     with Session.begin() as session:
-        # Count and items describe one DB snapshot without blocking admission.
         session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
         total = session.scalar(select(func.count()).select_from(Job).where(Job.owner_id == owner(request)))
         pages = (total + page_size - 1) // page_size
@@ -183,7 +178,6 @@ def snapshot(job_id: UUID, request: Request):
         if value is None:
             return empty_snapshot() | {"job_id": str(job_id), "server_id": job.server_id, "status": job.status,
                                        "stage": job.stage, "total_frames": job.total_frames}
-        # A small atomically replaced file; never scan the raw JSONL in this route.
         return value | {"status": job.status, "stage": job.stage if job.status in TERMINAL else value["stage"]}
 
 

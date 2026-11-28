@@ -48,7 +48,6 @@ async def lifespan(app):
                 if registry.state != 'starting':
                     registry.state = 'stopped'
                 registry.heartbeat_at = None
-        # A compute restart terminates its own stale groups, never another server.
         with Session() as session:
             stale = list(session.scalars(select(Job).where(Job.server_id == SERVER_ID, Job.status == "running")))
         for job in stale:
@@ -139,7 +138,7 @@ async def execute(request: Execution):
             job.stage = "decoding"
             job.started_at = job.updated_at = now()
             budget = job.parameters["execution_seconds"]
-            session.flush()  # Partial unique index also guards this server slot.
+            session.flush()
     except BaseException:
         if acquired:
             slot.release()
@@ -160,7 +159,6 @@ async def run_job(job_id, budget):
     started = time.monotonic()
     status, error = "failed", None
     try:
-        # Immutable per-job launch guard, also surviving a dispatcher restart.
         with (directory / "execution-start.json").open("x") as launch:
             json.dump({"job_id": str(job_id), "server_id": SERVER_ID,
                        "accepted_at": now().isoformat()}, launch)
@@ -220,7 +218,6 @@ async def run_job(job_id, budget):
     finally:
         remaining = group_processes(child.pid) if child else []
         if remaining:
-            # Fail closed: never free a DB/process slot while a descendant lives.
             with Session.begin() as session:
                 job = session.get(Job, job_id)
                 job.stage = "termination_failed"
@@ -246,7 +243,7 @@ async def run_job(job_id, budget):
                 job.result_ref = "result.json"
                 manifest = read_json(directory / "result.json")
                 job.processed_frames = job.total_frames = manifest["processed_frames"]
-                job.video_info = manifest["video"]  # Measured decode metadata replaces header hints.
+                job.video_info = manifest["video"]
         atomic_json(directory / "termination.json", {"status": status, "error": error,
                     "worker_pid": child.pid if child else None, "group_members_after": group_processes(child.pid) if child else [],
                     "execution_seconds": elapsed})

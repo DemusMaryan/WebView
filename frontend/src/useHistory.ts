@@ -8,7 +8,6 @@ export function useHistory() {
   const [history, setHistory] = useState<JobPage | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  // Stable callback: history navigation must not restart useJob or its 3D view.
   const refresh = useCallback(() => setVersion(value => value + 1), []);
   const goToPage = useCallback((value: number) => setPage(value), []);
   useEffect(() => {

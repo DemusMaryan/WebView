@@ -47,7 +47,6 @@ def audit(base):
         if any(Path(p).name in sensitive for p in paths):rules.append('sensitive_filename')
         if any(Path(p).suffix.lower() in forbidden or any(x in Path(p).parts for x in ('pgdata','node_modules','build','dist')) for p in paths):rules.append('media_database_or_build_path')
         if data.startswith((b'PGDMP',b'SQLite format 3\0',b'\x7fELF',b'MZ')):rules.append('database_or_executable_signature')
-        # Test/source strings may intentionally contain example URLs; review hits.
         for rule,pattern in patterns.items():
             if re.search(pattern,data):rules.append(rule)
         if rules:findings.append({'paths':paths,'first_unpublished_commit':item['commit'],'rules':rules,'blob':oid})

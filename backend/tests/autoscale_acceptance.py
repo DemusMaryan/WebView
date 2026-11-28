@@ -52,7 +52,6 @@ def prepare(expected_jobs=54):
         'core':core,'r5':r5,'r6':r6,'C_free_bytes':shutil.disk_usage('/mnt/c').free,
         'native_free_bytes':shutil.disk_usage(DATA).free,'nginx_log_offset':(DATA/'logs/nginx-access.log').stat().st_size,
         'autoscaler_log_offset':(DATA/'logs/autoscaler.log').stat().st_size if (DATA/'logs/autoscaler.log').exists() else 0})
-    # Reuse the explicitly test-only R6 account. No reassignment of the legacy 51.
     credentials=read_json(r6root/'credentials.json')
     private_json(root/'credentials.json',credentials)
     print(json.dumps({'root':str(root),'saved_jobs':len(before),'C_free_bytes':shutil.disk_usage('/mnt/c').free}))
@@ -213,8 +212,6 @@ def run(root):
             state,observed=sample()
             if state['jobs']['C']['status']=='running':
                 assert state['jobs']['C']['server_id']=='compute-3','Third job did not use newly launched container'
-                # R7 requires an automatic ready server taking a real job;
-                # baseline clips may finish while the new native loads its vocabulary.
                 break
             assert time.monotonic()<deadline,'Automatic container startup/dispatch timeout'
             time.sleep(.3)

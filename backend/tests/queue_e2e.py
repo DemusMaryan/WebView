@@ -88,7 +88,7 @@ def observe(root):
                 assert len(active) <= 2
                 servers = [r["server_id"] for r in active if r["server_id"]]
                 assert len(servers) == len(set(servers))
-                ensure_space()  # RAM/commit deliberately never gate or cancel this test.
+                ensure_space()
                 sample = {"at":utc(), "monotonic":time.monotonic(), "C_free_bytes":shutil.disk_usage("/mnt/c").free,
                     "native_free_bytes":shutil.disk_usage(DATA).free, "loadavg":os.getloadavg(), "jobs":{}}
                 for label, entry in manifest.items():

@@ -1,4 +1,3 @@
-// One real three-job acceptance through localhost HTTPS. Never retries a run.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';

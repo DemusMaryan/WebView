@@ -66,7 +66,6 @@ def command():
     for path in (CV_ROOT/"web-venv",CV_ROOT/"prefix",CV_ROOT/"build/exporter",CV_ROOT/"src/ORB_SLAM3",DATA/"database-url",DATA/"service-key"):
         argv.append(f"--bind-ro={path}:{path}")
     argv.append(f"--bind={DATA/'jobs'}:{DATA/'jobs'}")
-    # Explicitly protect every already completed job, including all saved 54.
     with Session() as s:
         for job_id in s.scalars(select(Job.id).where(Job.status.in_(TERMINAL)).order_by(Job.id)):
             path=DATA/"jobs"/str(job_id)
@@ -179,7 +178,6 @@ def stop(info, namespace=None, process=None):
         time.sleep(.1)
     remaining=namespace_members(namespace)
     if remaining:
-        # Killing this verified namespace init kills its own descendants only.
         init=next((r for r in remaining if r['container_pid']==1),None)
         if not init or tracked.get(init['host_pid']) != init['start_ticks']:
             raise RuntimeError('Cannot identify original owned container init; slot retained')

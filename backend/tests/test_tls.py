@@ -75,7 +75,7 @@ class LocalTLSTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         shutil.copyfile(encrypted, p["server_key"])
         with self.assertRaisesRegex(ValueError, "Invalid/expired/mismatched"):
-            tls.validate()  # Must fail without an interactive OpenSSL password prompt.
+            tls.validate()
 
     def test_private_key_permissions_rejected(self):
         tls.paths()["server_key"].chmod(0o644)

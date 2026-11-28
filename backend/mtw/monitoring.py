@@ -118,7 +118,7 @@ class Collector:
                         'job_state':live.status if live else None,'processed_frames':live.processed_frames if live else None,
                         'total_frames':live.total_frames if live else None})
                 db_status='healthy'
-        except Exception: pass  # Never expose database URLs, SQL parameters or exception text.
+        except Exception: pass
         services[-1]['health']=db_status
         for sup in container_runtime.owned_launches():
             if sup['pid'] in proc: roots[sup['pid']]=('compute-3','container_runtime',None)

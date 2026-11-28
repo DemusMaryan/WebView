@@ -1,4 +1,3 @@
-// One final HTTPS UI run. Existing inputs only; no automatic retry or account creation.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -37,7 +36,7 @@ try {
       report.observations.push({at:new Date().toISOString(),status:s.status,stage:s.stage,frame_id:s.frame_id,
         processed_frames:s.processed_frames,tracking_state:s.tracking_state,map_id:s.map_id,segment_id:s.segment_id,
         pose_valid:s.pose_valid,points:s.points.length,points_sha256:hash(JSON.stringify(s.points)),frame_url:s.frame_url});
-    }catch{/* A response cancelled by navigation has no body. */}
+    }catch{}
   });
   await page.goto(base);
   await page.locator('#login').fill(credentials.login);await page.locator('#password').fill(credentials.password);

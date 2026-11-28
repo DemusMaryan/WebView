@@ -1,4 +1,3 @@
-// Thin RGB-only driver around the official ORB-SLAM3 tracking/mapping code.
 #include "System.h"
 
 #include <opencv2/imgcodecs.hpp>
@@ -164,8 +163,6 @@ void FailureSummary(const fs::path& directory, const char* reason,
               << "; terminating the process without destroying System while workers remain active.\n";
     std::cout.flush();
     std::cerr.flush();
-    // Stop this standalone process and all its threads. No shutdown order is
-    // changed, and no System destructor runs against still-active workers.
     std::_Exit(4);
 }
 
@@ -173,7 +170,7 @@ void CheckOutput(const std::ofstream& output, const char* description) {
     if (!output)
         throw std::runtime_error(std::string("Cannot write ") + description);
 }
-} // namespace
+}
 
 int main(int argc, char** argv) {
     const auto total_begin = Clock::now();
@@ -298,7 +295,7 @@ int main(int argc, char** argv) {
         snapshots.close();
         const auto shutdown_begin = Clock::now();
         shutdown_requested = true;
-        slam->Shutdown(); // Upstream behavior: this requests finish, without joining workers.
+        slam->Shutdown();
         const double shutdown_seconds = Seconds(shutdown_begin);
 
         const auto wait_begin = Clock::now();
@@ -325,8 +322,6 @@ int main(int argc, char** argv) {
                 ExitWithActiveWorkers(output_directory, workers, shutdown_wait_seconds);
             return 5;
         }
-        // Keep the final observed segment only; map merges are not silently
-        // treated as proof that earlier segments share a coordinate frame.
         std::int64_t final_segment = -1;
         for (const auto& entry : live_frames)
             if (entry.second.map_id == final_snapshot.map_id)

@@ -117,7 +117,7 @@ def main():
                 rows.append({"pid": item.pid, "ppid": item.ppid, "name": item.name.lower()})
                 ok = kernel.Process32NextW(handle, c.byref(item))
             error = c.get_last_error()
-            if error != 18:  # ERROR_NO_MORE_FILES is the normal end of enumeration.
+            if error != 18:
                 return {"error": error, "items": None, "counts": None,
                         "monitor_descendants": None}
         finally:

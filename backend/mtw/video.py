@@ -24,7 +24,6 @@ def decode(video: Path, directory: Path, params: JobParameters, progress=lambda 
         stream = container.streams.video[0]
         for frame in container.decode(stream):
             ensure_space()
-            # Check actual decoded frames, not only untrusted header metadata.
             count = len(timestamps)
             if count >= params.frames:
                 raise ValueError(f"Decoded frame count exceeds frames={params.frames}")
@@ -44,7 +43,6 @@ def decode(video: Path, directory: Path, params: JobParameters, progress=lambda 
                 raise ValueError(f"Decoded duration exceeds duration_seconds={params.duration_seconds}")
             if time.monotonic() - started > params.execution_seconds:
                 raise TimeoutError("Decode execution time exceeded")
-            # Only RGB pixels; no ground truth or depth. Source resolution is preserved.
             frame.to_image().save(sequence / "rgb" / f"{count:06d}.png", compress_level=1)
             index.write(f"{timestamp:.9f} rgb/{count:06d}.png\n")
             timestamps.append(timestamp)

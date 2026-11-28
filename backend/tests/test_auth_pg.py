@@ -60,7 +60,7 @@ class AuthenticationPostgresTests(unittest.TestCase):
         self.enterContext(patch.object(api, "job_dir", lambda value: self.root / "jobs" / str(value)))
         self.enterContext(patch.object(frame_work, "DATA", self.root))
         self.enterContext(patch.dict(api.LIMITS, stored_jobs=100, queued_jobs=10))
-        self.password = secrets.token_urlsafe(24)  # Never persisted or printed.
+        self.password = secrets.token_urlsafe(24)
 
     def client(self, **kwargs):
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=api.app),
@@ -320,7 +320,7 @@ class AuthenticationPostgresTests(unittest.TestCase):
                 calls.append((value, budget))
                 await finished.wait()
                 with self.sessions.begin() as s:
-                    s.get(Job, value).status = "failed"  # Test-only completion, no CV claim.
+                    s.get(Job, value).status = "failed"
                 compute.active = None
                 compute.slot.release()
             with patch.object(compute, "run_job", no_native_task), patch.object(compute, "slot", asyncio.Lock()), \
